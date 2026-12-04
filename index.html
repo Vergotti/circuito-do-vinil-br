@@ -371,6 +371,8 @@ body:not(:hover) #cur{opacity:0}
 /* Link indisponível: mesma posição, em cinza, sem clique e sem efeito de link */
 .link-off,.link-off:hover{color:var(--cinza-off);cursor:default;text-decoration:none;pointer-events:none}
 .link-off .lo-icon{fill:var(--cinza-off)}
+/* "Ver no mapa" de Lojas Online: mesmo desenho dos links Site e Instagram */
+button.card-link.link-mapa{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .card-org:hover .link-off{color:rgba(255,255,255,.55)}
 .card-org:hover .link-off .lo-icon{fill:rgba(255,255,255,.55)}
 /* Descrição recolhível (Lojas Online) */
@@ -1215,6 +1217,19 @@ function verNoMapa(nomeLoja, event) {
   }
 }
 
+// Ver no mapa, a partir da aba Lojas Online: abre o mapa de lojas online com a ficha da loja selecionada
+function verNoMapaOnline(btn, event) {
+  if (event) event.stopPropagation();
+  trocarTab('nomapa', null);
+  const pedido = { acao: 'abrirLojaOnline', nome: btn.dataset.nome, cidade: btn.dataset.cidade, estado: btn.dataset.estado };
+  const enviar = () => {
+    const iframe = document.querySelector('#painel-nomapa iframe');
+    if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage(pedido, '*');
+  };
+  if (window._mapaPronto) enviar();
+  else window._pedidoMapaPendente = enviar;
+}
+
 // BUSCA
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('busca-feiras').addEventListener('input', function() {
@@ -1860,13 +1875,19 @@ function renderLojasOnline(dados) {
     const siteUrl = site ? (/^https?:\/\//i.test(site) ? site : 'https://' + site) : '';
     const igLink = linkFicha(ig ? `https://instagram.com/${igHandle}` : '', svgInstagram, 'Instagram');
     const siteLink = linkFicha(siteUrl, svgGlobe, 'Site');
+    const svgPin = '<svg class="lo-icon" viewBox="0 0 256 256" aria-hidden="true"><path d="M200,224H150.54A266.56,266.56,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25a88,88,0,0,0-176,0c0,31.4,14.51,64.68,42,96.25A266.56,266.56,0,0,0,105.46,224H56a8,8,0,0,0,0,16H200a8,8,0,0,0,0-16ZM56,104a72,72,0,0,1,144,0c0,57.23-55.47,105-72,118C111.47,209,56,161.23,56,104Zm112,0a40,40,0,1,0-40,40A40,40,0,0,0,168,104Zm-64,0a24,24,0,1,1,24,24A24,24,0,0,1,104,104Z"/></svg>';
+    const attr = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    // Ver no mapa: abre a aba Mapa já no mapa de lojas online, com a ficha desta loja aberta no seu município
+    const mapaLink = (cidade && estado)
+      ? `<button class="card-link link-mapa" type="button" data-nome="${attr(nome)}" data-cidade="${attr(cidade)}" data-estado="${attr(estado)}" onclick="verNoMapaOnline(this,event)">${svgPin}Ver no mapa</button>`
+      : `<span class="card-link link-off" aria-disabled="true">${svgPin}Ver no mapa</span>`;
     const localLabel = [cidade,estado].filter(Boolean).join(' · ');
     const textoIndexado = [nome,cidade,estado,obs].join(' ').toLowerCase();
     return `<div class="card-org" data-texto="${textoIndexado}" style="animation-delay:${(i%40)*0.04}s">
       ${localLabel?`<div class="org-cidade">${localLabel}</div>`:''}
       <div class="org-nome">${nome}</div>
       ${obs?`<button class="obs-toggle" type="button" aria-expanded="false" aria-controls="desc-lo-${i}" onclick="alternarObsFeira(this)">+ Saiba mais</button><div class="org-bio desc-recolhivel" id="desc-lo-${i}">${obs}</div>`:''}
-      <div class="lo-footer">${siteLink}${igLink}</div>
+      <div class="lo-footer">${siteLink}${igLink}${mapaLink}</div>
     </div>`;
   }, () => {
     grid.insertAdjacentHTML('beforeend', '<div class="sem-resultado" id="sem-resultado-lojasonline" style="display:none">Nenhuma loja online encontrada.</div>');
