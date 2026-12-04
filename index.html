@@ -521,6 +521,9 @@ footer{background:var(--footer-bg);border-top:2px solid var(--card-border);displ
   .footer-copy{text-align:left}
   /* Alinhamento horizontal no celular: blocos de apresentação (Mapa, Agulha, Sugerir, Guia, Lado B, Fabricantes, Lojas, Bares) na margem de 1.25rem; padding vertical mantido */
   .na-intro{padding-left:1.25rem;padding-right:1.25rem}
+  /* Mapa no celular: a moldura ocupa quase a tela inteira, para a área do mapa ficar com cerca de 60% a 65% da altura útil.
+     A faixa de 40px que sobra deixa sempre um trecho da página para rolar sem arrastar o mapa. */
+  .mapa-moldura{height:calc(100vh - 40px)!important;height:calc(100svh - 40px)!important;min-height:560px!important}
   /* Guia e Lado B: grades com padding inline; cards acompanham a margem e nunca passam da largura da tela */
   .grid-artigos{padding-left:1.25rem;padding-right:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
   /* Busca de Feiras: o Ordenar desce para a linha de baixo e não comprime o campo */
@@ -885,7 +888,7 @@ footer{background:var(--footer-bg);border-top:2px solid var(--card-border);displ
       <div class="secao-titulo">Mapa</div>
       <p class="na-intro-p">Lojas e lugares onde o vinil segue girando pelo Brasil.</p>
     </div>
-    <div style="width:100%;height:calc(100vh - 220px);min-height:500px;">
+    <div class="mapa-moldura" style="width:100%;height:calc(100vh - 220px);min-height:500px;">
       <iframe
         src="https://www.circuitodovinil.com.br/mapa-lojas.html"
         style="width:100%;height:100%;border:none;display:block;"
