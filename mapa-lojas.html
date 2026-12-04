@@ -247,22 +247,26 @@
   .ol-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .ol-links .popup-ig { margin-bottom: 0; }
   .ol-unica .popup-nome { margin-bottom: 8px; }
-  .legenda-online { gap: 8px; }
-  /* Com a janela de um município aberta, a legenda sai da frente */
-  body.ol-janela .legenda-online { visibility: hidden; }
-  .leg-titulo { font-family: 'Space Mono', monospace; font-size: var(--fs-etiqueta); letter-spacing: var(--ls-etiqueta); text-transform: uppercase; color: #ccc; }
-  .leg-bolhas { display: flex; align-items: flex-end; gap: 12px; }
-  .leg-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Space Mono', monospace; font-size: var(--fs-etiqueta); color: #ccc; }
-  .leg-circ { border-radius: 50%; background: rgba(217,71,71,.86); border: 1.5px solid #F2F2EE; }
-  .leg-nota { font-family: 'DM Sans', sans-serif; font-size: var(--fs-etiqueta); color: #aaa; max-width: 180px; line-height: 1.35; }
+  /* Contadores do mapa online no celular: uma linha só, número antes do rótulo */
+  .contagem-mob { display: none; font-family: 'Space Mono', monospace; font-size: var(--fs-rotulo); color: #999; letter-spacing: var(--ls-rotulo); text-transform: uppercase; white-space: nowrap; }
+  .contagem-mob b { color: #d94747; font-weight: 400; }
   @media(max-width: 768px) {
-    .texto-online { font-size: var(--fs-etiqueta); padding: 6px 16px; }
-    .leg-nota { display: none; }
+    .texto-online { padding: 6px 16px; }
     .ol-item-btn { min-height: 44px; }
-    /* No celular: os dois mapas lado a lado e os estados numa linha só, com rolagem lateral */
-    .modos-mapa .tipo-chip { flex: 1 1 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.3; padding: 6px 8px; }
+    /* No celular: os dois seletores lado a lado, com a mesma altura mesmo quando um dos textos quebra a linha */
+    .modos-mapa { align-items: stretch; }
+    .modos-mapa .tipo-chip { flex: 1 1 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.3; padding: 6px 8px; min-height: 48px; }
+    /* Estados numa linha só, com rolagem lateral */
     #filtros-uf-online { flex-wrap: nowrap; overflow-x: auto; }
     #controles-online { row-gap: 6px; column-gap: 12px; }
+    #controles-online .count-badge { display: none; }
+    #controles-online .contagem-mob { display: block; width: 100%; }
+    /* Mapa físico no celular: contadores curtos ao lado do Perto de mim, numa linha só; tipos de bar com rolagem lateral */
+    .controls.so-fisico .count-badge { display: none; }
+    .controls.so-fisico .contagem-mob { display: block; }
+    #filtros-nivel2 { flex-wrap: nowrap; overflow-x: auto; }
+    /* Faixas de controle um pouco mais justas, para sobrar altura para o mapa (fontes e áreas de toque mantidas) */
+    .controls, .filtros-tipo { padding-top: 6px; padding-bottom: 6px; }
   }
   @media(max-width: 768px) {
     .legenda-mapa { padding: 6px 10px; }
@@ -285,6 +289,7 @@
   <button class="btn-geo" onclick="geoLocalizar()"><strong>Perto de mim</strong></button>
   <span class="count-badge">Lojas: <span id="count">0</span></span>
   <span class="count-badge">Bares de escuta: <span id="count-bares">0</span></span>
+  <span class="contagem-mob" id="contagem-fisico-mob"></span>
 </div>
 
 <div class="filtros-tipo so-fisico" id="filtros-tipo">
@@ -297,9 +302,10 @@
   <span class="count-badge">Lojas online: <span id="ol-total">0</span></span>
   <span class="count-badge">Municípios: <span id="ol-mun">0</span></span>
   <span class="count-badge">Estados: <span id="ol-uf">0</span></span>
+  <span class="contagem-mob" id="ol-contagem-mob"></span>
 </div>
 <div class="filtros-tipo so-online" id="filtros-uf-online"></div>
-<p class="texto-online so-online">Distribuição geográfica das lojas online de discos de vinil cadastradas no Circuito do Vinil BR. As bolhas representam a quantidade de estabelecimentos por município, sem indicação de endereço físico. <span class="aviso-online" id="aviso-online"></span></p>
+<p class="texto-online so-online">As bolhas representam a quantidade de lojas online por município, sem indicar endereços físicos. <span class="aviso-online" id="aviso-online"></span></p>
 <div class="filtros-tipo filtros-nivel2 so-fisico" id="filtros-nivel2">
   <div class="tipo-chip tipo-bar on" data-tipo="todos" onclick="selecionarNivel2('todos',this)">Todos os bares</div>
   <div class="tipo-chip tipo-bar" data-tipo="Listening Bar" onclick="selecionarNivel2('Listening Bar',this)">Listening Bar</div>
@@ -313,7 +319,6 @@
     <div class="legenda-item"><span class="legenda-dot legenda-loja"></span>Lojas</div>
     <div class="legenda-item"><span class="legenda-dot legenda-bar"></span>Bares de Escuta</div>
   </div>
-  <div class="legenda-mapa legenda-online so-online" id="legenda-online"></div>
   <div id="sidebar">
     <div class="sidebar-header">Encontrados</div>
     <div class="lista-lojas" id="lista-lojas">
@@ -378,6 +383,10 @@ function validarBares(linhas) {
   const debug = { publicados:[], pendentesCoordenadas:[], erros:[], duplicatas:[] };
   const publicados = [];
   const contagemChave = {};
+
+  // Quando todas as colunas são texto, o Google Sheets às vezes entrega o cabeçalho como se fosse a primeira linha de dados.
+  // Nesse caso ele é descartado aqui, e a contagem de linhas continua batendo com a planilha.
+  if (linhas.length && normalizarChave(linhas[0][COL_BARES.nome]) === 'nome') linhas = linhas.slice(1);
 
   linhas.forEach((row, i) => {
     const numLinha = i + 2; // +2: cabeçalho na linha 1 da planilha
@@ -484,6 +493,8 @@ function renderizar(lista) {
   });
   document.getElementById('count').textContent = lista.filter(l => l._categoria!=='bar').length;
   document.getElementById('count-bares').textContent = lista.filter(l => l._categoria==='bar').length;
+  const nL = lista.filter(l => l._categoria!=='bar').length, nB = lista.length - nL;
+  document.getElementById('contagem-fisico-mob').innerHTML = `<b>${nL}</b> ${nL === 1 ? 'loja' : 'lojas'} · <b>${nB}</b> ${nB === 1 ? 'bar' : 'bares'}`;
   renderLista(lista);
 }
 
@@ -664,10 +675,12 @@ async function carregarOnline() {
   if (ol.carregando) return ol.carregando;
   ol.carregando = (async () => {
     try {
-      const [linhas, base] = await Promise.all([
+      let [linhas, base] = await Promise.all([
         buscarAba(SHEET_LOJAS_ONLINE),
         fetch('municipios-br.json').then(r => { if (!r.ok) throw new Error('municipios-br.json: HTTP ' + r.status); return r.json(); })
       ]);
+      // Cabeçalho entregue como dado (mesmo caso dos Bares de Escuta): sai antes da contagem de linhas
+      if (linhas.length && chaveTexto(linhas[0][COL_LO.nome]) === 'nome') linhas = linhas.slice(1);
       const indice = {};
       base.municipios.forEach(([codigo, nome, uf, lat, lng]) => { indice[uf + '|' + chaveTexto(nome)] = { codigo, nome, uf, lat, lng }; });
       const vistos = new Set();
@@ -816,24 +829,19 @@ function renderOnline() {
       if (!conteudo || ol.abrirChave) { conteudo = document.createElement('div'); conteudo.innerHTML = htmlPopupOnline(g, ol.abrirChave); ol.abrirChave = null; }
       return conteudo;
     }, { maxWidth: 300, minWidth: 250, autoPanPadding: [16, 16] });
-    m.on('popupopen', (e) => { ol.popup = e.popup; document.body.classList.add('ol-janela'); m.closeTooltip(); const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.add('sel'); });
-    m.on('popupclose', () => { conteudo = null; ol.popup = null; document.body.classList.remove('ol-janela'); const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.remove('sel'); });
+    m.on('popupopen', (e) => { ol.popup = e.popup; m.closeTooltip(); const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.add('sel'); });
+    m.on('popupclose', () => { conteudo = null; ol.popup = null; const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.remove('sel'); });
     ol.grupo.addLayer(m);
     ol.bolhas[g.mun.codigo] = m;
   });
   document.getElementById('ol-total').textContent = lista.length;
   document.getElementById('ol-mun').textContent = grupos.size;
-  document.getElementById('ol-uf').textContent = new Set(lista.map(l => l.uf)).size;
-  renderLegendaOnline();
+  const nUF = new Set(lista.map(l => l.uf)).size;
+  document.getElementById('ol-uf').textContent = nUF;
+  const plural = (n, um, varios) => `<b>${n}</b> ${n === 1 ? um : varios}`;
+  document.getElementById('ol-contagem-mob').innerHTML =
+    [plural(lista.length, 'loja', 'lojas'), plural(grupos.size, 'município', 'municípios'), plural(nUF, 'estado', 'estados')].join(' · ');
   renderListaOnline(lista);
-}
-
-function renderLegendaOnline() {
-  const el = document.getElementById('legenda-online');
-  const ref = [1, Math.round(ol.nmax / 4), ol.nmax].filter((v, i, a) => v >= 1 && a.indexOf(v) === i);
-  el.innerHTML = `<div class="leg-titulo">Lojas online por município</div>
-    <div class="leg-bolhas">${ref.map(v => { const d = diametro(v); return `<div class="leg-item"><span class="leg-circ" style="width:${d}px;height:${d}px"></span>${v}</div>`; }).join('')}</div>
-    <div class="leg-nota">A área de cada bolha é proporcional ao número de lojas do município${ol.k < R_MIN ? ', com tamanho mínimo para as menores' : ''}.</div>`;
 }
 
 function renderListaOnline(lista) {
@@ -862,9 +870,7 @@ function enquadrarOnline() {
   const pts = [...ol.grupos.values()].map(g => [g.mun.lat, g.mun.lng]);
   if (!pts.length) return;
   if (pts.length === 1) { map.setView(pts[0], 9); return; }
-  const leg = document.getElementById('legenda-online');
-  const hLeg = leg ? leg.offsetHeight : 0;            // as bolhas não ficam escondidas atrás da legenda
-  map.fitBounds(pts, { paddingTopLeft: [40, 40], paddingBottomRight: [40, hLeg + 30], maxZoom: 9 });
+  map.fitBounds(pts, { padding: [40, 40], maxZoom: 9 });
 }
 
 // Abre a janela do município; com chave, a ficha daquela loja já vem aberta
