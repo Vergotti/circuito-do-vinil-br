@@ -195,6 +195,75 @@
   .legenda-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
   .legenda-loja { background: #d94747; border: 2px solid #F2F2EE; }
   .legenda-bar { background: #F2F2EE; border: 2px solid #d94747; }
+  /* SELETOR DE MAPAS: lojas físicas e bares de escuta | lojas online */
+  .modos-mapa { gap: 6px; }
+  button.tipo-chip { font-family: 'Space Mono', monospace; }
+  body.modo-online .so-fisico { display: none !important; }
+  body:not(.modo-online) .so-online { display: none !important; }
+
+  /* MAPA DE LOJAS ONLINE */
+  .texto-online {
+    padding: 8px 16px; background: #0e0e0e; border-bottom: 1px solid #1f1f1f; flex-shrink: 0;
+    font-family: 'DM Sans', sans-serif; font-size: var(--fs-rotulo); line-height: 1.5; color: #aaa;
+  }
+  .aviso-online { color: #d94747; font-family: 'Space Mono', monospace; letter-spacing: var(--ls-texto); }
+  .aviso-online:empty { display: none; }
+  .bolha-wrap { background: transparent; border: 0; }
+  .bolha-alvo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  /* Só o círculo recebe o clique: a moldura transparente em volta não pode roubar o toque da bolha vizinha */
+  .leaflet-marker-icon.bolha-wrap { pointer-events: none; }
+  .bolha { position: relative; pointer-events: auto; cursor: pointer; }
+  @media (pointer: coarse) { .bolha::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; } }
+  .bolha {
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(217,71,71,.86); border: 1.5px solid #F2F2EE; box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 8px rgba(0,0,0,.5);
+    color: #111; font-family: 'Space Mono', monospace; font-weight: 700; line-height: 1;
+    transition: background .12s, border-color .12s, transform .12s;
+  }
+  .bolha-alvo:hover .bolha, .bolha.sel { background: #d94747; border-color: #fff; transform: scale(1.06); }
+  .leaflet-tooltip.tt-online {
+    background: #1a1a1a; border: 1px solid #d94747; border-radius: 0; box-shadow: 0 4px 14px rgba(0,0,0,.6);
+    color: #ccc; font-family: 'Space Mono', monospace; font-size: var(--fs-rotulo); letter-spacing: var(--ls-texto); padding: 6px 10px;
+  }
+  .leaflet-tooltip.tt-online strong { display: block; color: #F2F2EE; letter-spacing: var(--ls-rotulo); text-transform: uppercase; font-weight: 400; }
+  .leaflet-tooltip-top.tt-online::before { border-top-color: #d94747; }
+  .ol-qtd { font-family: 'Space Mono', monospace; font-size: var(--fs-rotulo); color: #d94747; letter-spacing: var(--ls-texto); margin-bottom: 8px; }
+  .ol-nota { font-family: 'DM Sans', sans-serif; font-size: var(--fs-rotulo); line-height: 1.5; color: #aaa; font-style: italic; margin-top: 10px; }
+  .ol-lista { max-height: var(--ol-lista-max, 300px); overflow-y: auto; margin-top: 8px; padding-right: 4px; }
+  .ol-lista::-webkit-scrollbar { width: 4px; }
+  .ol-lista::-webkit-scrollbar-thumb { background: #444; }
+  .ol-item { border-top: 1px solid #2a2a2a; }
+  .ol-item-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 40px;
+    background: none; border: 0; padding: 8px 0; cursor: pointer; text-align: left;
+    font-family: 'Anton', sans-serif; font-size: 16px; line-height: 1.15; color: #F2F2EE;
+  }
+  .ol-item-btn:hover { color: #fff; }
+  .ol-sinal { font-family: 'Space Mono', monospace; font-size: var(--fs-dado); color: #d94747; flex-shrink: 0; }
+  .ol-ficha { display: none; padding: 0 0 12px; }
+  .ol-item.aberto .ol-ficha { display: block; }
+  .ol-item.aberto .ol-item-btn { color: #d94747; }
+  .ol-desc { font-family: 'DM Sans', sans-serif; font-size: var(--fs-card); line-height: var(--lh-card); color: #aaa; margin-bottom: 10px; }
+  .ol-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ol-links .popup-ig { margin-bottom: 0; }
+  .ol-unica .popup-nome { margin-bottom: 8px; }
+  .legenda-online { gap: 8px; }
+  /* Com a janela de um município aberta, a legenda sai da frente */
+  body.ol-janela .legenda-online { visibility: hidden; }
+  .leg-titulo { font-family: 'Space Mono', monospace; font-size: var(--fs-etiqueta); letter-spacing: var(--ls-etiqueta); text-transform: uppercase; color: #ccc; }
+  .leg-bolhas { display: flex; align-items: flex-end; gap: 12px; }
+  .leg-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Space Mono', monospace; font-size: var(--fs-etiqueta); color: #ccc; }
+  .leg-circ { border-radius: 50%; background: rgba(217,71,71,.86); border: 1.5px solid #F2F2EE; }
+  .leg-nota { font-family: 'DM Sans', sans-serif; font-size: var(--fs-etiqueta); color: #aaa; max-width: 180px; line-height: 1.35; }
+  @media(max-width: 768px) {
+    .texto-online { font-size: var(--fs-etiqueta); padding: 6px 16px; }
+    .leg-nota { display: none; }
+    .ol-item-btn { min-height: 44px; }
+    /* No celular: os dois mapas lado a lado e os estados numa linha só, com rolagem lateral */
+    .modos-mapa .tipo-chip { flex: 1 1 0; justify-content: center; text-align: center; white-space: normal; line-height: 1.3; padding: 6px 8px; }
+    #filtros-uf-online { flex-wrap: nowrap; overflow-x: auto; }
+    #controles-online { row-gap: 6px; column-gap: 12px; }
+  }
   @media(max-width: 768px) {
     .legenda-mapa { padding: 6px 10px; }
     .legenda-item { font-size: var(--fs-etiqueta); }
@@ -206,19 +275,32 @@
 </head>
 <body>
 
-<div class="controls">
+<div class="filtros-tipo modos-mapa" role="tablist" aria-label="Escolha o mapa">
+  <button class="tipo-chip on" id="modo-fisico" type="button" role="tab" aria-selected="true" onclick="trocarModo('fisico')">Lojas físicas e bares de escuta</button>
+  <button class="tipo-chip" id="modo-online" type="button" role="tab" aria-selected="false" onclick="trocarModo('online')">Lojas online</button>
+</div>
+
+<div class="controls so-fisico">
   <input class="search-input" type="text" id="search" placeholder="Buscar loja, bar ou cidade..." oninput="filtrar()">
   <button class="btn-geo" onclick="geoLocalizar()"><strong>Perto de mim</strong></button>
   <span class="count-badge">Lojas: <span id="count">0</span></span>
   <span class="count-badge">Bares de escuta: <span id="count-bares">0</span></span>
 </div>
 
-<div class="filtros-tipo" id="filtros-tipo">
+<div class="filtros-tipo so-fisico" id="filtros-tipo">
   <div class="tipo-chip on" data-tipo="todos" onclick="selecionarNivel1('todos',this)">Todos</div>
   <div class="tipo-chip" data-tipo="loja" onclick="selecionarNivel1('loja',this)">Lojas</div>
   <div class="tipo-chip tipo-bar" data-tipo="bar" onclick="selecionarNivel1('bar',this)">Bares de Escuta</div>
 </div>
-<div class="filtros-tipo filtros-nivel2" id="filtros-nivel2">
+<div class="controls so-online" id="controles-online">
+  <input class="search-input" type="text" id="busca-online" placeholder="Buscar loja, cidade ou UF..." oninput="filtrarOnline()" aria-label="Buscar lojas online">
+  <span class="count-badge">Lojas online: <span id="ol-total">0</span></span>
+  <span class="count-badge">Municípios: <span id="ol-mun">0</span></span>
+  <span class="count-badge">Estados: <span id="ol-uf">0</span></span>
+</div>
+<div class="filtros-tipo so-online" id="filtros-uf-online"></div>
+<p class="texto-online so-online">Distribuição geográfica das lojas online de discos de vinil cadastradas no Circuito do Vinil BR. As bolhas representam a quantidade de estabelecimentos por município, sem indicação de endereço físico. <span class="aviso-online" id="aviso-online"></span></p>
+<div class="filtros-tipo filtros-nivel2 so-fisico" id="filtros-nivel2">
   <div class="tipo-chip tipo-bar on" data-tipo="todos" onclick="selecionarNivel2('todos',this)">Todos os bares</div>
   <div class="tipo-chip tipo-bar" data-tipo="Listening Bar" onclick="selecionarNivel2('Listening Bar',this)">Listening Bar</div>
   <div class="tipo-chip tipo-bar" data-tipo="Hi-Fi Bar/Café" onclick="selecionarNivel2('Hi-Fi Bar/Café',this)">Hi-Fi Bar/Café</div>
@@ -227,10 +309,11 @@
 
 <div class="mapa-wrap">
   <div id="map"></div>
-  <div class="legenda-mapa">
+  <div class="legenda-mapa so-fisico">
     <div class="legenda-item"><span class="legenda-dot legenda-loja"></span>Lojas</div>
     <div class="legenda-item"><span class="legenda-dot legenda-bar"></span>Bares de Escuta</div>
   </div>
+  <div class="legenda-mapa legenda-online so-online" id="legenda-online"></div>
   <div id="sidebar">
     <div class="sidebar-header">Encontrados</div>
     <div class="lista-lojas" id="lista-lojas">
@@ -389,6 +472,7 @@ function criarPopupBar(b) {
 
 function renderizar(lista) {
   listaAtual = lista;
+  if (modoAtual === 'online') return;   // com o mapa de lojas online à vista, os pontos físicos só voltam ao trocar de mapa
   marcadores.forEach(m => map.removeLayer(m));
   marcadores = [];
   lista.forEach((l,i) => {
@@ -543,12 +627,342 @@ function montarPainelDebug() {
     ['Publicados no mapa', _debugInfo.publicados, false],
     ['Pendentes de coordenadas', _debugInfo.pendentesCoordenadas, false],
     ['Erros de preenchimento', _debugInfo.erros, true],
-    ['Possíveis duplicatas', _debugInfo.duplicatas, false]
+    ['Possíveis duplicatas', _debugInfo.duplicatas, false],
+    ['Lojas online sem município identificado', ol.semMunicipio, true]
   ];
   document.getElementById('painel-debug-conteudo').innerHTML = secoes.map(([titulo, itens, erro]) =>
     `<h3>${titulo} (${itens.length})</h3><ul>${itens.length ? itens.map(t => `<li${erro?' class="deb-erro"':''}>${t}</li>`).join('') : '<li>Nenhum.</li>'}</ul>`
   ).join('');
   document.getElementById('painel-debug').classList.add('aberto');
+}
+
+// =====================================================================
+// MAPA DE LOJAS ONLINE
+// Bolhas proporcionais por município (área proporcional ao número de lojas), a partir da aba "Lojas Online".
+// As coordenadas são as da sede de cada município (base do IBGE em municipios-br.json); nenhuma loja tem endereço no mapa.
+// =====================================================================
+const SHEET_LOJAS_ONLINE = 'Lojas Online';
+const COL_LO = { nome:0, cidade:1, estado:2, site:3, instagram:4, obs:5 };
+const ICONE_SITE = '<svg class="popup-ig-ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></svg>';
+const UF_POR_NOME = { 'acre':'AC','alagoas':'AL','amapa':'AP','amazonas':'AM','bahia':'BA','ceara':'CE','distrito federal':'DF','espirito santo':'ES','goias':'GO','maranhao':'MA','mato grosso':'MT','mato grosso do sul':'MS','minas gerais':'MG','para':'PA','paraiba':'PB','parana':'PR','pernambuco':'PE','piaui':'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS','rondonia':'RO','roraima':'RR','santa catarina':'SC','sao paulo':'SP','sergipe':'SE','tocantins':'TO' };
+
+let modoAtual = 'fisico';
+const ol = { carregado:false, carregando:null, erro:false, lojas:[], semMunicipio:[], grupo:L.layerGroup(), bolhas:{}, grupos:new Map(), ufAtivo:'todos', k:10, nmax:1, abrirChave:null, popup:null, timerBusca:null };
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// Grafia normalizada: sem acento, sem diferença de maiúsculas, hífen e apóstrofo viram espaço, espaços repetidos somem
+function chaveTexto(s) { return normalizarChave(s).replace(/[-'’`´]/g,' ').replace(/\s+/g,' ').trim(); }
+function normalizarUF(s) {
+  const t = String(s||'').trim();
+  if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
+  return UF_POR_NOME[chaveTexto(t)] || '';
+}
+function chaveLoja(l) { return [chaveTexto(l.nome), chaveTexto(l.cidadePlanilha), l.uf].join('|'); }
+
+async function carregarOnline() {
+  if (ol.carregado) return;
+  if (ol.carregando) return ol.carregando;
+  ol.carregando = (async () => {
+    try {
+      const [linhas, base] = await Promise.all([
+        buscarAba(SHEET_LOJAS_ONLINE),
+        fetch('municipios-br.json').then(r => { if (!r.ok) throw new Error('municipios-br.json: HTTP ' + r.status); return r.json(); })
+      ]);
+      const indice = {};
+      base.municipios.forEach(([codigo, nome, uf, lat, lng]) => { indice[uf + '|' + chaveTexto(nome)] = { codigo, nome, uf, lat, lng }; });
+      const vistos = new Set();
+      ol.lojas = []; ol.semMunicipio = [];
+      linhas.forEach((row, i) => {
+        const nome = (row[COL_LO.nome] || '').trim();
+        if (!nome || nome === 'Nome') return;
+        const cidadePlanilha = (row[COL_LO.cidade] || '').trim();
+        const estadoPlanilha = (row[COL_LO.estado] || '').trim();
+        const uf = normalizarUF(estadoPlanilha);
+        const loja = { nome, cidadePlanilha, estadoPlanilha, uf,
+          site: (row[COL_LO.site] || '').trim(), instagram: (row[COL_LO.instagram] || '').trim(), obs: (row[COL_LO.obs] || '').trim() };
+        const chave = chaveLoja(loja);
+        if (vistos.has(chave)) return;               // a mesma loja não entra duas vezes
+        vistos.add(chave);
+        const linha = i + 2;
+        if (!cidadePlanilha || !uf) {
+          ol.semMunicipio.push(`Linha ${linha} (${nome}): ${!cidadePlanilha ? 'cidade vazia' : 'UF "' + estadoPlanilha + '" não reconhecida'}.`);
+          return;
+        }
+        const mun = indice[uf + '|' + chaveTexto(cidadePlanilha)];
+        if (!mun) {
+          ol.semMunicipio.push(`Linha ${linha} (${nome}): município "${cidadePlanilha}/${uf}" não encontrado na base do IBGE. Confira a grafia na planilha.`);
+          return;
+        }
+        loja.mun = mun; loja.chave = chave;
+        ol.lojas.push(loja);
+      });
+      if (ol.semMunicipio.length) console.warn('Mapa de lojas online: ' + ol.semMunicipio.length + ' loja(s) sem município identificado (abra com ?debug=1 para a lista).', ol.semMunicipio);
+      // Escala única para os dados completos: a área da bolha é proporcional ao número de lojas (raio = k x raiz de n)
+      const porMun = {};
+      ol.lojas.forEach(l => { porMun[l.mun.codigo] = (porMun[l.mun.codigo] || 0) + 1; });
+      ol.nmax = Math.max(1, ...Object.values(porMun));
+      montarFiltroUF();
+      ol.carregado = true;
+    } catch (e) {
+      console.error('Erro ao carregar o mapa de lojas online:', e);
+      ol.erro = true;
+      ol.carregando = null;
+    }
+  })();
+  return ol.carregando;
+}
+
+// Raio proporcional à raiz quadrada da quantidade (a área cresce na mesma proporção do número de lojas).
+// O fator k é o mesmo para todas as bolhas e limita a maior a 40 px de raio no desktop e 28 px no celular.
+// Se a concentração crescer muito, as bolhas menores param no raio mínimo de 8 px (16 px de diâmetro), para continuarem tocáveis.
+const R_MIN = 8;
+function fatorEscala() {
+  const rMax = window.innerWidth <= 768 ? 28 : 40;
+  return Math.min(13, rMax / Math.sqrt(ol.nmax));
+}
+function diametro(n) { return Math.round(2 * Math.max(R_MIN, ol.k * Math.sqrt(n))); }
+
+function montarFiltroUF() {
+  const cont = {};
+  ol.lojas.forEach(l => { cont[l.uf] = (cont[l.uf] || 0) + 1; });
+  const ufs = Object.keys(cont).sort();
+  const el = document.getElementById('filtros-uf-online');
+  el.innerHTML = `<button class="tipo-chip on" type="button" data-uf="todos" onclick="selecionarUFOnline('todos',this)">Todos os estados</button>` +
+    ufs.map(uf => `<button class="tipo-chip" type="button" data-uf="${uf}" onclick="selecionarUFOnline('${uf}',this)">${uf}</button>`).join('');
+}
+
+function selecionarUFOnline(uf, el) {
+  ol.ufAtivo = uf;
+  document.querySelectorAll('#filtros-uf-online .tipo-chip').forEach(c => c.classList.toggle('on', c === el));
+  map.closePopup();
+  renderOnline();
+  enquadrarOnline();
+}
+
+function lojasOnlineFiltradas() {
+  const q = chaveTexto(document.getElementById('busca-online').value);
+  return ol.lojas.filter(l => (ol.ufAtivo === 'todos' || l.uf === ol.ufAtivo) &&
+    (!q || chaveTexto([l.nome, l.mun.nome, l.uf, l.cidadePlanilha].join(' ')).includes(q)));
+}
+
+function textoQtd(n) { return n + (n === 1 ? ' loja online' : ' lojas online'); }
+
+function linkPopup(url, icone, rotulo, rotuloAria) {
+  if (url) return `<a class="popup-ig" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(rotuloAria)}">${icone}${rotulo}</a>`;
+  return `<span class="popup-ig link-off" aria-disabled="true">${icone}${rotulo}</span>`;
+}
+function linksLoja(l) {
+  const site = l.site ? (/^https?:\/\//i.test(l.site) ? l.site : 'https://' + l.site) : '';
+  const ig = l.instagram ? (/^https?:\/\//i.test(l.instagram) ? l.instagram : 'https://instagram.com/' + l.instagram.replace('@','')) : '';
+  return `<div class="ol-links">${linkPopup(site, ICONE_SITE, 'Site', 'Site de ' + l.nome)}${linkPopup(ig, ICONE_IG, 'Instagram', 'Instagram ' + l.instagram)}</div>`;
+}
+
+const NOTA_ONLINE = '<div class="ol-nota">Localização de referência por município. Não indica endereço de atendimento presencial.</div>';
+
+function htmlPopupOnline(g, abrirChave) {
+  const local = `${esc(g.mun.nome)} &nbsp;·&nbsp; ${g.mun.uf}`;
+  if (g.lojas.length === 1) {
+    const l = g.lojas[0];
+    return `<div class="popup-body ol-unica">
+      <div class="popup-cidade">${local}</div>
+      <div class="popup-nome">${esc(l.nome)}</div>
+      ${l.obs ? `<div class="ol-desc">${esc(l.obs)}</div>` : ''}
+      ${linksLoja(l)}
+      ${NOTA_ONLINE}
+    </div>`;
+  }
+  const itens = g.lojas.map(l => {
+    const aberto = l.chave === abrirChave;
+    return `<div class="ol-item${aberto ? ' aberto' : ''}" data-chave="${esc(l.chave)}">
+      <button class="ol-item-btn" type="button" aria-expanded="${aberto}">${esc(l.nome)}<span class="ol-sinal" aria-hidden="true">${aberto ? '−' : '+'}</span></button>
+      <div class="ol-ficha">${l.obs ? `<div class="ol-desc">${esc(l.obs)}</div>` : ''}${linksLoja(l)}</div>
+    </div>`;
+  }).join('');
+  return `<div class="popup-body">
+    <div class="popup-nome">${local}</div>
+    <div class="ol-qtd">${textoQtd(g.lojas.length)}</div>
+    <div class="ol-lista">${itens}</div>
+    ${NOTA_ONLINE}
+  </div>`;
+}
+
+function renderOnline() {
+  ol.grupo.clearLayers();
+  ol.bolhas = {};
+  const lista = lojasOnlineFiltradas();
+  const grupos = new Map();
+  lista.forEach(l => {
+    if (!grupos.has(l.mun.codigo)) grupos.set(l.mun.codigo, { mun: l.mun, lojas: [] });
+    grupos.get(l.mun.codigo).lojas.push(l);
+  });
+  grupos.forEach(g => g.lojas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })));
+  ol.grupos = grupos;
+  ol.k = fatorEscala();
+  const semHover = window.matchMedia('(hover: none)').matches;
+  [...grupos.values()].sort((a, b) => b.lojas.length - a.lojas.length).forEach(g => {
+    const n = g.lojas.length;
+    const d = diametro(n);
+    const alvo = Math.max(d, 36);
+    const fs = d < 24 ? 11 : d < 40 ? 12 : 13;
+    const icon = L.divIcon({ className: 'bolha-wrap', iconSize: [alvo, alvo], iconAnchor: [alvo / 2, alvo / 2], popupAnchor: [0, -d / 2 - 2],
+      html: `<div class="bolha-alvo"><div class="bolha" style="width:${d}px;height:${d}px;font-size:${fs}px">${n}</div></div>` });
+    const m = L.marker([g.mun.lat, g.mun.lng], { icon, zIndexOffset: (ol.nmax - n) * 1000, title: `${g.mun.nome} · ${g.mun.uf}: ${textoQtd(n)}`, alt: `${g.mun.nome} · ${g.mun.uf}` });
+    if (!semHover) m.bindTooltip(`<strong>${esc(g.mun.nome)} · ${g.mun.uf}</strong>${textoQtd(n)}`, { direction: 'top', offset: [0, -d / 2], className: 'tt-online', opacity: 1 });
+    // O conteúdo é montado uma vez a cada abertura e reaproveitado enquanto a janela está aberta, para as fichas não fecharem sozinhas
+    let conteudo = null;
+    m.bindPopup(() => {
+      // A lista de lojas da janela nunca passa da altura do mapa: cabeçalho e nota sempre à vista
+      document.documentElement.style.setProperty('--ol-lista-max', Math.max(110, Math.min(300, map.getSize().y - 210)) + 'px');
+      if (!conteudo || ol.abrirChave) { conteudo = document.createElement('div'); conteudo.innerHTML = htmlPopupOnline(g, ol.abrirChave); ol.abrirChave = null; }
+      return conteudo;
+    }, { maxWidth: 300, minWidth: 250, autoPanPadding: [16, 16] });
+    m.on('popupopen', (e) => { ol.popup = e.popup; document.body.classList.add('ol-janela'); m.closeTooltip(); const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.add('sel'); });
+    m.on('popupclose', () => { conteudo = null; ol.popup = null; document.body.classList.remove('ol-janela'); const b = m.getElement() && m.getElement().querySelector('.bolha'); if (b) b.classList.remove('sel'); });
+    ol.grupo.addLayer(m);
+    ol.bolhas[g.mun.codigo] = m;
+  });
+  document.getElementById('ol-total').textContent = lista.length;
+  document.getElementById('ol-mun').textContent = grupos.size;
+  document.getElementById('ol-uf').textContent = new Set(lista.map(l => l.uf)).size;
+  renderLegendaOnline();
+  renderListaOnline(lista);
+}
+
+function renderLegendaOnline() {
+  const el = document.getElementById('legenda-online');
+  const ref = [1, Math.round(ol.nmax / 4), ol.nmax].filter((v, i, a) => v >= 1 && a.indexOf(v) === i);
+  el.innerHTML = `<div class="leg-titulo">Lojas online por município</div>
+    <div class="leg-bolhas">${ref.map(v => { const d = diametro(v); return `<div class="leg-item"><span class="leg-circ" style="width:${d}px;height:${d}px"></span>${v}</div>`; }).join('')}</div>
+    <div class="leg-nota">A área de cada bolha é proporcional ao número de lojas do município${ol.k < R_MIN ? ', com tamanho mínimo para as menores' : ''}.</div>`;
+}
+
+function renderListaOnline(lista) {
+  const el = document.getElementById('lista-lojas');
+  const cab = document.querySelector('.sidebar-header');
+  const q = document.getElementById('busca-online').value.trim();
+  if (!lista.length) { cab.textContent = 'Encontrados'; el.innerHTML = '<div class="loading-msg">Nenhum resultado encontrado.</div>'; return; }
+  if (q) {
+    cab.textContent = 'Lojas encontradas';
+    el.innerHTML = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })).map(l =>
+      `<div class="item-loja" onclick="abrirMunicipioOnline(${l.mun.codigo},'${esc(l.chave).replace(/'/g, "\\'")}')">
+        <div class="item-nome">${esc(l.nome)}</div>
+        <div class="item-cidade">${esc(l.mun.nome)} · ${l.mun.uf}</div>
+      </div>`).join('');
+  } else {
+    cab.textContent = 'Municípios';
+    el.innerHTML = [...ol.grupos.values()].sort((a, b) => b.lojas.length - a.lojas.length || a.mun.nome.localeCompare(b.mun.nome, 'pt-BR')).map(g =>
+      `<div class="item-loja" onclick="abrirMunicipioOnline(${g.mun.codigo})">
+        <div class="item-nome">${esc(g.mun.nome)}</div>
+        <div class="item-cidade">${g.mun.uf} · ${textoQtd(g.lojas.length)}</div>
+      </div>`).join('');
+  }
+}
+
+function enquadrarOnline() {
+  const pts = [...ol.grupos.values()].map(g => [g.mun.lat, g.mun.lng]);
+  if (!pts.length) return;
+  if (pts.length === 1) { map.setView(pts[0], 9); return; }
+  const leg = document.getElementById('legenda-online');
+  const hLeg = leg ? leg.offsetHeight : 0;            // as bolhas não ficam escondidas atrás da legenda
+  map.fitBounds(pts, { paddingTopLeft: [40, 40], paddingBottomRight: [40, hLeg + 30], maxZoom: 9 });
+}
+
+// Abre a janela do município; com chave, a ficha daquela loja já vem aberta
+function abrirMunicipioOnline(codigo, chave) {
+  let m = ol.bolhas[codigo];
+  if (!m) {                                           // fora dos filtros atuais: volta a mostrar tudo
+    document.getElementById('busca-online').value = '';
+    const todos = document.querySelector('#filtros-uf-online .tipo-chip[data-uf="todos"]');
+    if (todos) { ol.ufAtivo = 'todos'; document.querySelectorAll('#filtros-uf-online .tipo-chip').forEach(c => c.classList.toggle('on', c === todos)); }
+    renderOnline();
+    m = ol.bolhas[codigo];
+    if (!m) return;
+  }
+  ol.abrirChave = chave || null;
+  map.setView(m.getLatLng(), Math.max(map.getZoom(), 9), { animate: false });   // sem animação, a janela se ajusta à tela já no lugar certo
+  m.openPopup();
+  setTimeout(() => {
+    const aberto = document.querySelector('.leaflet-popup .ol-item.aberto');
+    const lista = aberto && aberto.closest('.ol-lista');
+    // rola só a lista da janela (scrollIntoView deslocaria o próprio mapa)
+    if (lista) lista.scrollTop += aberto.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+  }, 60);
+}
+
+function filtrarOnline() {
+  map.closePopup();
+  renderOnline();
+  clearTimeout(ol.timerBusca);
+  ol.timerBusca = setTimeout(() => {
+    const q = document.getElementById('busca-online').value.trim();
+    if (!q) return;
+    const lista = lojasOnlineFiltradas();
+    if (ol.grupos.size === 1) {
+      const g = [...ol.grupos.values()][0];
+      abrirMunicipioOnline(g.mun.codigo, lista.length === 1 ? lista[0].chave : null);
+    } else enquadrarOnline();
+  }, 450);
+}
+
+// Fichas recolhíveis dentro da janela do município
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.ol-item-btn');
+  if (!btn) return;
+  const item = btn.closest('.ol-item');
+  const abrir = !item.classList.contains('aberto');
+  item.classList.toggle('aberto', abrir);
+  btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  btn.querySelector('.ol-sinal').textContent = abrir ? '\u2212' : '+';
+  if (ol.popup) {                                     // reposiciona a janela sem perder a rolagem da lista
+    const lista = item.closest('.ol-lista'), y = lista ? lista.scrollTop : 0;
+    ol.popup.update();
+    if (lista) lista.scrollTop = y;
+  }
+});
+
+async function trocarModo(modo, aoCarregar) {
+  if (modo !== modoAtual) {
+    modoAtual = modo;
+    document.body.classList.toggle('modo-online', modo === 'online');
+    document.getElementById('modo-fisico').classList.toggle('on', modo === 'fisico');
+    document.getElementById('modo-online').classList.toggle('on', modo === 'online');
+    document.getElementById('modo-fisico').setAttribute('aria-selected', modo === 'fisico');
+    document.getElementById('modo-online').setAttribute('aria-selected', modo === 'online');
+    map.closePopup();
+    map.invalidateSize();                           // a área do mapa muda de altura conforme os controles de cada modo
+    if (modo === 'fisico') {
+      map.removeLayer(ol.grupo);
+      document.querySelector('.sidebar-header').textContent = 'Encontrados';
+      renderizar(listaAtual);                         // devolve os marcadores físicos como estavam
+      if (userMarker) userMarker.addTo(map);
+      return;
+    }
+    marcadores.forEach(m => map.removeLayer(m));      // os pontos físicos saem de cena; dados e filtros ficam guardados
+    if (userMarker) map.removeLayer(userMarker);
+    map.addLayer(ol.grupo);
+    document.getElementById('lista-lojas').innerHTML = '<div class="loading-msg">Carregando...</div>';
+    await carregarOnline();
+    if (modoAtual !== 'online') return;
+    if (ol.erro) { document.getElementById('lista-lojas').innerHTML = '<div class="loading-msg">Erro ao carregar as lojas online.</div>'; return; }
+    renderOnline();
+    if (aoCarregar) aoCarregar(); else enquadrarOnline();
+  } else if (modo === 'online' && aoCarregar) {
+    await carregarOnline();
+    if (!ol.erro) aoCarregar();
+  }
+}
+
+// Pedido vindo da aba Lojas Online (botão "Ver no mapa")
+function abrirLojaOnlinePorPedido(p) {
+  trocarModo('online', () => {
+    const uf = normalizarUF(p.estado);
+    const chave = [chaveTexto(p.nome), chaveTexto(p.cidade), uf].join('|');
+    const loja = ol.lojas.find(l => l.chave === chave) || ol.lojas.find(l => chaveTexto(l.nome) === chaveTexto(p.nome) && l.uf === uf);
+    const aviso = document.getElementById('aviso-online');
+    if (!loja) { aviso.textContent = 'Esta loja ainda não aparece no mapa: o município não foi identificado.'; setTimeout(() => { aviso.textContent = ''; }, 8000); enquadrarOnline(); return; }
+    aviso.textContent = '';
+    abrirMunicipioOnline(loja.mun.codigo, loja.chave);
+  });
 }
 
 async function iniciar() {
@@ -568,11 +982,13 @@ async function iniciar() {
     if (idx !== -1) clicarItem(idx);
     _mensagemPendente = null;
   }
-  if (new URLSearchParams(window.location.search).get('debug') === '1') montarPainelDebug();
+  if (new URLSearchParams(window.location.search).get('debug') === '1') { await carregarOnline(); montarPainelDebug(); }
 }
 
 window.addEventListener('message', (e) => {
+  if (e.data && e.data.acao === 'abrirLojaOnline') { abrirLojaOnlinePorPedido(e.data); return; }
   if (e.data && e.data.acao === 'abrirLoja') {
+    if (modoAtual !== 'fisico') trocarModo('fisico');
     if (listaAtual.length > 0 || lojas.length || bares.length) {
       // Garante que os filtros e a busca ativos não escondam o item solicitado.
       resetarFiltrosParaTodos();
