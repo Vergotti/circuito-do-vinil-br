@@ -1,0 +1,11 @@
+{
+ "fonte": "IBGE, estimativas da população residente, referência 1º de julho de 2025 (Diário Oficial da União, divulgação de 28/08/2025)",
+ "observacao": "Mesmos valores do Monitor atual (index-monitor.html). Atualizar aqui quando o IBGE divulgar nova estimativa.",
+ "populacao": {
+  "SP": 46081801, "MG": 21393441, "RJ": 17223547, "BA": 14870907, "PR": 11890517, "RS": 11233263,
+  "PE": 9562007, "CE": 9268836, "PA": 8711196, "SC": 8187029, "GO": 7423629, "MA": 7018211,
+  "PB": 4164468, "ES": 4126854, "AM": 4321616, "MT": 3893659, "RN": 3455236, "PI": 3384547,
+  "AL": 3220848, "DF": 2996899, "MS": 2924631, "SE": 2299425, "RO": 1751950, "TO": 1586859,
+  "AP": 806517, "AC": 884372, "RR": 738772
+ }
+}

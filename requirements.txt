@@ -1,0 +1,7 @@
+google-auth==2.*
+requests==2.*
+openpyxl==3.*
+beautifulsoup4==4.*
+html5lib==1.*
+tinycss2==1.*
+Pillow>=11
