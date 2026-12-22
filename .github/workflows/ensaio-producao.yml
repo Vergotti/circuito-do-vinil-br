@@ -1,0 +1,41 @@
+name: Ensaio da produção (sem publicar)
+
+# Etapa 9 · operação 9.1 · ensaio antes da troca.
+# Gera o site com as configurações de produção e faz a varredura de segurança. NÃO PUBLICA:
+# este fluxo não tem permissão de Pages, não prepara pacote do site e não tem etapa de publicação.
+# Roda sozinho quando este arquivo é enviado ao ramo circuito-2027 (evento push, que vale em qualquer ramo,
+# sem depender do ramo padrão). Depois do ensaio validado, este arquivo pode ser apagado.
+
+on:
+  push:
+    branches: [circuito-2027]
+    paths:
+      - ".github/workflows/ensaio-producao.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ensaio:
+    if: github.repository == 'Vergotti/circuito-do-vinil-br' && github.ref == 'refs/heads/circuito-2027'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: pip install --quiet -r requirements.txt
+      - name: Gerar o site e fazer a varredura de segurança (sem publicar)
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          EDITORIAL_SHEET_ID: ${{ secrets.EDITORIAL_SHEET_ID }}
+          LEIA_FOLDER_ID: ${{ secrets.LEIA_FOLDER_ID }}
+          BASE_PATH: /
+          SAIDA: _site
+          LOG_ARQUIVO: ${{ runner.temp }}/gerar.log
+          SITE_URL: https://www.circuitodovinil.com.br/
+          LIBERAR_QUEDA: nao
+        run: python gerador/gerar.py
