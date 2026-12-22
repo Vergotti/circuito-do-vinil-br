@@ -1,0 +1,96 @@
+name: Gerar e publicar o site (produção)
+
+# Etapa 9 · Circuito do Vinil BR · www.circuitodovinil.com.br
+# Mesmo gerador homologado no Circuito 2027 (commit 2228f6a), com as configurações de produção:
+#   BASE_PATH = /  ·  SITE_URL = https://www.circuitodovinil.com.br/ (obrigatório, com www)
+#   medição em modo "ativo" (GA4 só depois do aceite), robots.txt e sitemap.xml de produção
+#   sem LEIA_PROVA e sem PAGINA_COMPONENTES (só existem no endereço de testes)
+#
+# Quando roda:
+#   - todo dia às 00h10 de Brasília (o GitHub só agenda no ramo padrão e pode atrasar o horário);
+#   - manualmente, em Actions → "Gerar e publicar o site (produção)" → Run workflow.
+#     publicar = nao (padrão): só gera e faz a varredura de segurança, sem publicar (ensaio);
+#     publicar = sim: gera e publica.
+# Não há publicação automática por push: mudança de código só vai ao ar por execução manual ou pela agendada.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar o site gerado (nao = só ensaio, sem publicar)"
+        type: choice
+        options: ["nao", "sim"]
+        default: "nao"
+      liberar_queda:
+        description: "Publicar mesmo com queda acima de 10% (só se a queda for intencional)"
+        type: choice
+        options: ["nao", "sim"]
+        default: "nao"
+  schedule:
+    - cron: "10 3 * * *"   # 00h10 em Brasília
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gerar:
+    # trava: só roda no repositório e no ramo de produção
+    if: github.repository == 'Vergotti/circuito-do-vinil-br' && github.ref == 'refs/heads/circuito-2027'
+    runs-on: ubuntu-latest
+    outputs:
+      leia_retidas: ${{ steps.site.outputs.leia_retidas }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: pip install --quiet -r requirements.txt
+      - name: Gerar o site e fazer a varredura de segurança
+        id: site
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          EDITORIAL_SHEET_ID: ${{ secrets.EDITORIAL_SHEET_ID }}
+          LEIA_FOLDER_ID: ${{ secrets.LEIA_FOLDER_ID }}
+          BASE_PATH: /
+          SAIDA: _site
+          LOG_ARQUIVO: ${{ runner.temp }}/gerar.log
+          SITE_URL: https://www.circuitodovinil.com.br/
+          LIBERAR_QUEDA: ${{ github.event.inputs.liberar_queda || 'nao' }}
+        run: python gerador/gerar.py
+      - name: Preparar o pacote do site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publicar:
+    needs: gerar
+    if: github.event_name == 'schedule' || github.event.inputs.publicar == 'sim'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
+
+  # O site já foi publicado quando este passo roda. Ele só fica vermelho para o GitHub avisar por e-mail.
+  avisar_leia:
+    name: "Leia: há matéria com pendência (o site foi publicado)"
+    needs: [gerar, publicar]
+    if: needs.gerar.outputs.leia_retidas != '' && needs.gerar.outputs.leia_retidas != '0'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "O site foi publicado. Há pendência no Leia: veja o item Leia no resumo desta execução."
+          exit 1
