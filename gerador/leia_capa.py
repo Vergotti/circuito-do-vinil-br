@@ -145,10 +145,11 @@ def corpo(base, destaques, blocos, total):
     return "\n".join(p for p in partes if p)
 
 
-def cabeca(site, descricao, destaques, rota="", titulo="Leia"):
+def cabeca(site, descricao, destaques, rota="", titulo="Leia", imagem=True):
+    """imagem=False (capa do Leia): sem imagem própria; o SEO aplica a imagem institucional, como nas demais seções principais."""
     url = f"{site}leia/{rota}"
     og = [("og:type", "website"), ("og:site_name", "Circuito do Vinil BR"), ("og:locale", "pt_BR"), ("og:title", titulo), ("og:description", descricao), ("og:url", url)]
-    com = [m for m in destaques[:1] if "compartilhar.jpg" in m["arquivos"]]
+    com = [m for m in destaques[:1] if "compartilhar.jpg" in m["arquivos"]] if imagem else []
     if com:
         og += [("og:image", f"{site}leia/{com[0]['slug']}/compartilhar.jpg"), ("og:image:width", "1200"), ("og:image:height", "630")]
     return (f'<link rel="canonical" href="{e(url)}">\n' + "".join(f'<meta property="{p}" content="{e(v)}">\n' for p, v in og)
@@ -169,7 +170,7 @@ def gerar(base, saida, site, leia, log):
         if len(usados) != len(set(usados)):
             raise RuntimeError("matéria repetida na capa")
         p = pagina(base, "Leia · Circuito do Vinil BR", corpo(base, destaques, blocos, len(ms)), ativo="leia", descricao=textos.texto("leia"),
-                   noindex=base != "/", cabeca=cabeca(site, textos.texto("leia"), destaques))
+                   noindex=base != "/", cabeca=cabeca(site, textos.texto("leia"), destaques, titulo="Leia · Circuito do Vinil BR", imagem=False))
         os.makedirs(os.path.join(saida, "leia"), exist_ok=True)
         with open(os.path.join(saida, "leia", "index.html"), "w", encoding="utf-8") as f:
             f.write(p)
