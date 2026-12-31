@@ -21,7 +21,7 @@ import config
 
 e = html.escape
 IMAGEM = "estatico/img/og-circuito.jpg"
-IMAGEM_ALT = ("Vini, o mascote do Circuito do Vinil BR, sorridente, com fones de ouvido e um disco de vinil nas mãos, "
+IMAGEM_ALT = ("Vini, o mascote do Circuito do Vinil BR, sorridente, com um disco de vinil nas mãos, "
               "sobre o nome Circuito do Vinil BR repetido ao fundo.")
 SEMPRE_FORA = 'data-fora-do-indice'          # marca posta por modelo.pagina quando noindex="sempre"
 FORA_DO_SITEMAP = ("busca/", "componentes/", "leia/previa/")
